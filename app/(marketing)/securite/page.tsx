@@ -21,7 +21,7 @@ export default function Page() {
         lede: 'Confier sa boîte mail à un service tiers n’est pas anodin. Vos messages contiennent vos tarifs, vos contrats, vos échanges clients.',
         visual: <SecurityFlowVisual />,
         headerSpot: <SpotSecurity size={190} />,
-        standfirst: 'Beaucoup de pages sécurité alignent des logos de certification et des formules employées là où elles n’ont techniquement aucun sens. Ça rassure à la lecture, et ça ne veut rien dire.',
+        standfirst: 'Beaucoup de pages sécurité alignent des logos de certification et des formules employées là où elles n’ont techniquement aucun sens. Ces pages rassurent à la lecture sans rien garantir.',
         blocks: [
           {
             heading: 'Notre règle : seulement ce qui est vérifiable',

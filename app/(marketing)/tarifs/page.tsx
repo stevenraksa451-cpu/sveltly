@@ -58,7 +58,7 @@ export default function Page() {
     <EditorialPage
       content={{
         breadcrumb: [{ label: 'Tarifs', href: '/tarifs' }],
-        title: 'Gratuit, et pas pendant quatorze jours',
+        title: 'Gratuit, et sans période d’essai limitée',
         lede: 'Le forfait gratuit n’est pas une démonstration qui expire. Il reste utilisable aussi longtemps que vous voulez, avec ses limites écrites noir sur blanc.',
         headerSpot: <SpotGauge size={190} />,
         blocks: [
@@ -69,7 +69,7 @@ export default function Page() {
                 <p>
                   Chaque brouillon de réponse a un coût réel : l’analyse d’un message passe par un modèle
                   qui se facture au volume. Cinquante par mois tiennent dans ce que nous pouvons offrir.
-                  Au-delà, il faut bien que quelqu’un paie.
+                  Au-delà, c’est le forfait Pro qui couvre ce coût.
                 </p>
                 <p>
                   Ces cinquante sont répartis sur le mois, et ce n’est pas une contrainte
@@ -80,7 +80,7 @@ export default function Page() {
                 </p>
               </>
             ),
-            aside: 'Le paiement en ligne n’est pas encore branché. Pour passer au Pro, écrivez-nous : on s’en occupe à la main.',
+            aside: 'Le paiement en ligne n’est pas encore branché. Pour passer au Pro, écrivez-nous : nous nous en chargeons manuellement.',
           },
         ],
         faq: [

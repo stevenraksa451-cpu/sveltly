@@ -4,7 +4,7 @@ import { resumeDuJour } from '@/lib/content/produit'
 
 export const metadata = pageMeta({
   title: 'Résumé du jour',
-  description: 'Une phrase par email qui dit ce qui est demandé et pour quand. Lisez une liste au lieu d ouvrir douze messages.',
+  description: 'Une phrase par email qui dit ce qui est demandé et pour quand. Lisez une liste au lieu d’ouvrir douze messages.',
   path: '/produit/resume-du-jour',
 })
 

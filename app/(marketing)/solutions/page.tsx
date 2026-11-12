@@ -25,7 +25,7 @@ export default function Page() {
               <>
                 <p>
                   Qu’on écrive du code, des maquettes, des recommandations ou des textes, la boîte mail finit
-                  par piloter l’activité. Elle n’est pas faite pour ça : elle classe par heure d’arrivée et
+                  par piloter l’activité. Elle n’est pas conçue pour cela : elle classe par heure d’arrivée et
                   ne sait rien de ce qui compte pour vous.
                 </p>
                 <p>
@@ -76,7 +76,7 @@ export default function Page() {
             heading: 'Transformer « fin de semaine » en date',
             body: (
               <p>
-                Les échéances formulées au jugé deviennent des dates réelles, calculées depuis la réception
+                Les échéances exprimées de façon approximative deviennent des dates précises, calculées depuis la réception
                 du message.
                 {' '}<Link href="/solutions/redacteurs-traducteurs">Voir le détail</Link>.
               </p>

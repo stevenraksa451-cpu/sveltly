@@ -4,7 +4,7 @@ import { protectionDesDonnees } from '@/lib/content/securite'
 
 export const metadata = pageMeta({
   title: 'Protection des données',
-  description: 'Row Level Security, chiffrement AES-256-GCM des jetons, HTTPS. Trois mécanismes décrits précisément, et ce que nous n avons pas.',
+  description: 'Row Level Security, chiffrement AES-256-GCM des jetons, HTTPS. Trois mécanismes décrits précisément, et ce que nous n’avons pas.',
   path: '/securite/protection-des-donnees',
 })
 

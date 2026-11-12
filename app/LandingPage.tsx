@@ -264,7 +264,7 @@ export default function LandingPage() {
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>Tout ce dont vous avez besoin</h2>
             <p className={styles.sectionDesc}>
-              Une plateforme complète pour reprendre le contrôle de vos communications professionnelles.
+              Le tri, les résumés, les réponses, les tâches et l’agenda réunis dans un seul espace.
             </p>
           </div>
           <div className={styles.bentoGrid}>
@@ -376,7 +376,7 @@ export default function LandingPage() {
         <section className={styles.speed}>
           <div className={styles.speedInner}>
             <div className={styles.speedText}>
-              <h2 className={styles.speedTitle}>Une touche, et vous êtes dedans.</h2>
+              <h2 className={styles.speedTitle}>Une touche, et la recherche s’ouvre.</h2>
               <p className={styles.speedDesc}>
                 La palette de recherche ouvre tout : un email, une tâche, un rendez-vous, une page.
                 Elle cherche dans les données déjà chargées — pas d’attente réseau, pas de rechargement.
@@ -476,7 +476,10 @@ export default function LandingPage() {
 
       <Reveal variant="scale" className={styles.ctaShell}>
         <section className={styles.ctaBanner}>
-          <h2 className={styles.ctaBannerTitle}>Demain matin, votre boîte<br />aura déjà été triée.</h2>
+          {/* ⚠️ Disait « Demain matin, votre boîte aura déjà été triée », ce qui
+              sous-entendait un traitement en arrière-plan pendant la nuit. Il
+              n'en existe aucun : l'analyse se fait à l'ouverture. */}
+          <h2 className={styles.ctaBannerTitle}>Demain matin, votre boîte<br />sera triée en quelques minutes.</h2>
           <p className={styles.ctaBannerDesc}>
             <Brand /> vient d’être lancé — vous faites partie des premiers à l’essayer.
           </p>

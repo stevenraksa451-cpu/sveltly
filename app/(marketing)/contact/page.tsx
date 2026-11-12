@@ -22,9 +22,9 @@ export default function Page() {
             heading: 'Pas de formulaire',
             body: (
               <p>
-                Il n’y en a pas, et c’est volontaire : aucune route d’envoi n’existe côté serveur. Un
-                formulaire qui n’envoie rien vaut moins qu’une adresse email honnête. Choisissez un sujet
-                ci-dessous, votre logiciel de messagerie s’ouvrira avec l’objet déjà rempli.
+                Il n’y en a pas, et c’est volontaire : aucune route d’envoi n’existe côté serveur. Mieux
+                vaut une adresse email qui fonctionne qu’un formulaire sans destination. Choisissez un
+                sujet ci-dessous, votre logiciel de messagerie s’ouvrira avec l’objet déjà rempli.
               </p>
             ),
             // Annonçait « environ quarante-huit heures ouvrées » et « les

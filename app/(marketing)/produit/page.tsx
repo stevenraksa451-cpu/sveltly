@@ -19,13 +19,17 @@ export default function Page() {
         family: 'produit',
         breadcrumb: [{ label: 'Produit', href: '/produit' }],
         title: 'Votre boîte a déjà fait la moitié du travail',
-        lede: 'Sveltly lit vos emails pendant la nuit, les classe, en tire ce qu’il y a à faire, et prépare les réponses. Au matin, il reste les décisions.',
+        // ⚠️ La version precedente disait « Sveltly lit vos emails pendant la
+        // nuit ». C'est faux : il n'existe aucune tache planifiee, aucun cron
+        // et aucune fonction Edge. L'analyse se declenche a l'ouverture de
+        // l'application, jamais en arriere-plan. Regle d'honnetete du contenu.
+        lede: 'À l’ouverture de Sveltly, vos emails sont classés, les actions qu’ils contiennent en sont extraites et les réponses sont préparées. Il ne vous reste que les décisions.',
         visual: <SortingVisual />,
         headerSpot: <SpotMailboxes size={190} />,
         standfirst: 'Une boîte mail classe par heure d’arrivée. C’est la seule chose qu’elle sait faire, et c’est rarement ce dont vous avez besoin à 8 h 40.',
         blocks: [
           {
-            heading: 'Cinq choses, et c’est tout',
+            heading: 'Cinq fonctionnalités, et rien de plus',
             body: (
               <>
                 <p>
@@ -63,8 +67,10 @@ export default function Page() {
           { q: 'Outlook est-il prévu ?', a: 'Oui, c’est décidé et spécifié, mais ce n’est pas encore branché. Aucune date n’est annoncée : nous préférons ne rien promettre avant que ce soit en ligne.' },
         ],
         cta: {
-          title: 'Connectez une boîte, laissez passer une nuit',
-          body: 'Demain matin, vous verrez ce qui remonte et ce qui descend. C’est le seul test qui compte.',
+          // Même correction que le lede plus haut : « laissez passer une nuit »
+          // sous-entendait un traitement nocturne qui n'existe pas.
+          title: 'Connectez une boîte et ouvrez Sveltly demain matin',
+          body: 'Vous verrez ce qui remonte et ce qui descend sur vos propres messages. C’est le seul test qui compte.',
         },
       }}
     >

@@ -4,7 +4,7 @@ import { donneesGmail } from '@/lib/content/securite'
 
 export const metadata = pageMeta({
   title: 'Vos données Gmail',
-  description: 'Oui, Sveltly lit vos emails. Voici jusqu où, et ce que ça n implique jamais.',
+  description: 'Oui, Sveltly lit vos emails. Voici précisément jusqu’où, et ce que cela n’implique jamais.',
   path: '/securite/donnees-gmail',
 })
 

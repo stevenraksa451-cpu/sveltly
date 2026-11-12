@@ -4,7 +4,7 @@ import { consultants } from '@/lib/content/solutions'
 
 export const metadata = pageMeta({
   title: 'Sveltly pour les consultants',
-  description: 'La relance de trop est celle qu on n a pas vue. Ce qui engage de l argent remonte dans la liste.',
+  description: 'La relance oubliée est celle qui coûte le plus cher. Ce qui engage de l’argent remonte dans la liste.',
   path: '/solutions/consultants',
 })
 

@@ -4,7 +4,7 @@ import { controleDeVosDonnees } from '@/lib/content/securite'
 
 export const metadata = pageMeta({
   title: 'Garder le contrôle de vos données',
-  description: 'Partir doit prendre moins de temps qu arriver. Déconnecter Gmail ou supprimer le compte, depuis vos réglages.',
+  description: 'Quitter Sveltly doit être aussi simple que s’y inscrire. Déconnecter Gmail ou supprimer le compte, depuis vos réglages.',
   path: '/securite/controle-de-vos-donnees',
 })
 

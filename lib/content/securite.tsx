@@ -23,7 +23,7 @@ const CRUMB = { label: 'Sécurité', href: '/securite' }
 export const donneesGmail: DemoContent = {
   family: 'securite',
   breadcrumb: [CRUMB, { label: 'Vos données Gmail', href: '/securite/donnees-gmail' }],
-  title: 'Oui, Sveltly lit vos emails. Voici jusqu’où.',
+  title: 'Oui, Sveltly lit vos emails. Voici précisément jusqu’où.',
   lede: 'Pour classer un message et le résumer, il faut le lire. Autant le dire franchement, puis détailler ce que ça implique — et ce que ça n’implique pas.',
   demo: { visual: <SecurityFlowVisual /> },
   headerSpot: <SpotFlow size={190} />,
@@ -58,7 +58,7 @@ export const donneesGmail: DemoContent = {
           confidentialité.
         </p>
       ),
-      note: 'Si ce point est rédhibitoire pour vous, c’est une raison légitime de ne pas utiliser Sveltly. Mieux vaut le savoir avant de connecter sa boîte.',
+      note: 'Si cette condition ne vous convient pas, mieux vaut le savoir avant de connecter votre boîte.',
     },
     {
       heading: 'Un humain peut-il lire vos messages ?',
@@ -91,8 +91,8 @@ export const donneesGmail: DemoContent = {
 export const protectionDesDonnees: EditorialContent = {
   family: 'securite',
   breadcrumb: [CRUMB, { label: 'Protection des données', href: '/securite/protection-des-donnees' }],
-  title: 'Trois mécanismes, pas trois promesses',
-  lede: 'Une page sécurité se juge à ce qu’elle décrit précisément, pas à la quantité de rassurant qu’elle aligne.',
+  title: 'Trois mécanismes concrets, décrits en détail',
+  lede: 'Une page sécurité se juge à la précision de ce qu’elle décrit, pas au nombre de formules rassurantes qu’elle aligne.',
   headerSpot: <SpotSecurity size={190} />,
   standfirst: (
     <>
@@ -107,7 +107,7 @@ export const protectionDesDonnees: EditorialContent = {
         <>
           <p>
             Une protection qui repose sur le code finit toujours par céder quelque part : une condition
-            oubliée, un filtre mal placé, une nouvelle requête écrite un soir de fatigue.
+            oubliée, un filtre mal placé, une nouvelle requête écrite sans relecture.
           </p>
           <p>
             Le cloisonnement est donc appliqué par la base elle-même, via le <strong>Row Level Security</strong> de
@@ -133,7 +133,7 @@ export const protectionDesDonnees: EditorialContent = {
       aside: 'C’est le point sensible : un jeton en clair dans une base compromise donnerait accès à une boîte mail entière.',
     },
     {
-      heading: 'Et l’authentification',
+      heading: 'L’authentification de votre compte',
       body: (
         <p>
           Deux chemins : Google OAuth, ou email et mot de passe gérés par Supabase Auth — où les mots de
@@ -154,13 +154,13 @@ export const protectionDesDonnees: EditorialContent = {
           <p>
             Pas de chiffrement de bout en bout non plus, et ce n’est pas un oubli : pour trier et résumer un
             message, le serveur doit pouvoir le lire. Un chiffrement de bout en bout rendrait le produit
-            impossible. Beaucoup d’outils emploient pourtant le terme — nous préférons ne pas.
+            impossible. Beaucoup d’outils emploient pourtant le terme ; nous préférons nous en abstenir.
           </p>
         </>
       ),
     },
   ],
-  pullQuote: 'Une page sécurité qui n’avoue rien n’a généralement rien vérifié.',
+  pullQuote: 'Une page sécurité qui ne mentionne aucune limite n’en a généralement examiné aucune.',
   faq: [
     { q: 'Où sont hébergées les données ?', a: <>Chez Supabase pour la base, chez Vercel pour l’application. Les régions et les sous-traitants sont précisés dans la <Link href="/legal/privacy">politique de confidentialité</Link>.</> },
     { q: 'Êtes-vous conformes au RGPD ?', a: 'Les traitements, finalités et durées de conservation sont décrits dans la politique de confidentialité. C’est ce document qui fait foi, pas cette page.' },
@@ -179,7 +179,7 @@ export const protectionDesDonnees: EditorialContent = {
 export const controleDeVosDonnees: StoryContent = {
   family: 'securite',
   breadcrumb: [CRUMB, { label: 'Garder le contrôle', href: '/securite/controle-de-vos-donnees' }],
-  title: 'Partir doit prendre moins de temps qu’arriver',
+  title: 'Quitter Sveltly doit être aussi simple que s’y inscrire',
   lede: 'Beaucoup de services rendent l’inscription immédiate et la suppression introuvable : un formulaire, un délai, un email au support. Une donnée qu’on ne peut pas retirer n’est pas vraiment la vôtre.',
   hero: { scene: <SummaryVisual /> },
   chapters: [
@@ -190,7 +190,7 @@ export const controleDeVosDonnees: StoryContent = {
         <p>
           Chaque boîte Gmail connectée se retire séparément, depuis vos réglages. La synchronisation
           s’arrête pour cette adresse, les autres continuent. Utile quand une mission se termine et que
-          l’adresse qui allait avec n’a plus lieu d’être là.
+          l’adresse associée n’a plus de raison d’être connectée.
         </p>
       ),
     },

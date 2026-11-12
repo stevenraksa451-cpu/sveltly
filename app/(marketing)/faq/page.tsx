@@ -5,7 +5,7 @@ import { PROVIDERS_ANSWER, PROVIDERS_PLANNED_LABEL } from '@/lib/providers'
 
 export const metadata = pageMeta({
   title: 'Questions fréquentes',
-  description: 'Gmail, confidentialité, tarifs, limites du forfait gratuit, et ce qui manque encore. Les réponses, y compris quand c’est « pas encore ».',
+  description: 'Gmail, confidentialité, tarifs, limites du forfait gratuit, et ce qui manque encore. Les réponses sont données telles quelles, y compris lorsque la fonctionnalité n’existe pas encore.',
   path: '/faq',
 })
 
@@ -15,7 +15,7 @@ export default function Page() {
       content={{
         breadcrumb: [{ label: 'Questions fréquentes', href: '/faq' }],
         title: 'Les questions qu’on nous pose',
-        lede: 'Y compris celles dont la réponse est « pas encore ». Si la vôtre n’est pas là, écrivez-nous.',
+        lede: 'Y compris celles dont la réponse est que la fonctionnalité n’existe pas encore. Si la vôtre n’est pas là, écrivez-nous.',
         headerSpot: <SpotSummary size={190} />,
         blocks: [
           {
@@ -87,7 +87,7 @@ export default function Page() {
             ),
           },
           {
-            heading: 'Quitter',
+            heading: 'Quitter Sveltly',
             body: (
               <>
                 <p>

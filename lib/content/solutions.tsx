@@ -17,25 +17,29 @@ const CRUMB = { label: 'Solutions', href: '/solutions' }
 export const developpeurs: DayContent = {
   family: 'solutions',
   breadcrumb: [CRUMB, { label: 'Développeurs', href: '/solutions/developpeurs' }],
-  title: 'Une interruption coûte plus cher que l’interruption',
-  lede: 'Le problème n’est pas le nombre d’emails. C’est de devoir tous les ouvrir pour savoir si l’un d’eux méritait de vous sortir de votre éditeur.',
+  // ⚠️ Ce titre disait « Une interruption coûte plus cher que l'interruption »,
+  // soit « A coûte plus cher que A » : la phrase ne voulait rien dire. L'idée
+  // juste était déjà formulée correctement sur /solutions (« coûte bien plus
+  // que la minute qu'elle prend ») — c'est elle qui est reprise ici.
+  title: 'Une interruption coûte bien plus que la minute qu’elle prend',
+  lede: 'Le problème n’est pas le nombre d’emails, mais de devoir tous les ouvrir pour savoir si l’un d’eux justifiait d’interrompre votre travail.',
   visual: <TasksVisual />,
   spot: <SpotFocus size={250} />,
   moments: [
     {
       time: '09:00',
-      heading: 'Un coup d’œil, une minute',
+      heading: 'Un coup d’œil suffit',
       body: <p>Zéro urgent. Vous fermez l’onglet et vous attaquez la fonctionnalité de la semaine. Pas de notification à surveiller : vous saurez si quelque chose arrive, parce que ce qui arrive sera classé.</p>,
     },
     {
       time: '09:15 — 11:30',
-      heading: 'Rien. Et c’est le but.',
+      heading: 'Deux heures sans interruption',
       quiet: true,
       body: <p>Deux heures sans ouvrir la boîte. Sept messages sont arrivés pendant ce temps : une newsletter technique, trois alertes de supervision résolues toutes seules, deux questions de planning, une facture. Aucun ne justifiait de vous couper.</p>,
     },
     {
       time: '11:30',
-      heading: 'Pause, et là un urgent',
+      heading: 'À la pause, un message urgent',
       body: (
         <>
           <p>
@@ -56,14 +60,14 @@ export const developpeurs: DayContent = {
     },
     {
       time: '17:45',
-      heading: 'Les onze autres, d’un bloc',
-      body: <p>Vous traitez le reste en une fois. Aucun ne vous a coupé dans la journée, et aucun n’est passé à la trappe.</p>,
+      heading: 'Les onze autres, traités en une fois',
+      body: <p>Vous traitez le reste en une fois. Aucun ne vous a interrompu dans la journée, et aucun n’a été oublié.</p>,
     },
   ],
   takeaways: [
     {
       heading: 'Les alertes automatiques ne deviennent pas des tâches',
-      body: <p>Un code de vérification, un lien de réinitialisation, une alerte déjà résolue : ces messages sont classés comme notifications et ne produisent aucune ligne à cocher. Une to-do pleine de choses obsolètes ne se lit plus.</p>,
+      body: <p>Un code de vérification, un lien de réinitialisation, une alerte déjà résolue : ces messages sont classés comme notifications et ne produisent aucune ligne à cocher. Une liste encombrée de lignes obsolètes finit par ne plus être consultée.</p>,
     },
     {
       heading: 'Plusieurs adresses, une seule liste',
@@ -134,7 +138,7 @@ export const designers: BeforeAfterContent = {
     },
   ],
   details: [
-    { term: 'Points clés', description: 'Deux à quatre éléments extraits quand le message en contient plusieurs. Sinon, rien — une liste à un point ne sert personne.' },
+    { term: 'Points clés', description: 'Deux à quatre éléments extraits quand le message en contient plusieurs. Sinon, rien — une liste d’un seul élément n’apporte rien.' },
     { term: 'Validations repérées', description: 'Une approbation attendue avec une échéance devient une tâche datée, pas un email qui descend.' },
     { term: 'Accusé de réception', description: 'Un brouillon de confirmation est prêt. Répondre « bien reçu, je regarde ça » prend un clic.' },
   ],
@@ -153,7 +157,7 @@ export const designers: BeforeAfterContent = {
 export const consultants: StoryContent = {
   family: 'solutions',
   breadcrumb: [CRUMB, { label: 'Consultants', href: '/solutions/consultants' }],
-  title: 'La relance de trop est toujours celle qu’on n’a pas vue',
+  title: 'La relance oubliée est celle qui coûte le plus cher',
   lede: 'Un devis sans réponse pendant dix jours. Une facture noyée sous trente messages. Un client qui s’agace faute de retour. Ce sont rarement des oublis — c’est une boîte qui ne hiérarchise rien.',
   hero: { scene: <AgendaVisual /> },
   chapters: [
@@ -194,8 +198,7 @@ export const consultants: StoryContent = {
       body: (
         <p>
           « Je vous envoie ça en fin de semaine » écrit mardi dans un email se transforme en tâche datée au
-          vendredi. C’est souvent là que ça se joue : pas dans ce qu’on oublie de faire, mais dans ce qu’on
-          oublie d’avoir promis.
+          vendredi. L’enjeu est rarement ce qu’on oublie de faire : c’est ce qu’on oublie d’avoir promis.
         </p>
       ),
     },
@@ -226,7 +229,7 @@ export const redacteursTraducteurs: DemoContent = {
   family: 'solutions',
   breadcrumb: [CRUMB, { label: 'Rédacteurs & traducteurs', href: '/solutions/redacteurs-traducteurs' }],
   title: '« Pour la fin de semaine » ne veut pas dire la même chose pour tout le monde',
-  lede: 'Les consignes arrivent rarement dans un document. Elles sont dans l’email, parfois réparties sur trois messages, et la date de rendu est formulée au jugé.',
+  lede: 'Les consignes arrivent rarement dans un document. Elles sont dans l’email, parfois réparties sur trois messages, et la date de rendu reste approximative.',
   demo: { visual: <SummaryVisual /> },
   headerSpot: <SpotTasks size={190} />,
   annotations: [
@@ -241,10 +244,10 @@ export const redacteursTraducteurs: DemoContent = {
         <>
           <p>
             Un message reçu mardi disant « pour la fin de semaine » que vous lisez jeudi : la date de rendu
-            n’a pas changé, votre perception si. Le calcul se fait depuis la réception, toujours.
+            n’a pas changé, votre perception de l’échéance, si. Le calcul se fait toujours depuis la réception.
           </p>
           <p>
-            C’est un détail jusqu’au jour où ça ne l’est plus.
+            Un détail, jusqu’au jour où ce décalage fait manquer une livraison.
           </p>
         </>
       ),

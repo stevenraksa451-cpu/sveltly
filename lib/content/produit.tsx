@@ -32,7 +32,7 @@ export const triIntelligent: BeforeAfterContent = {
   },
   sections: [
     {
-      heading: 'Le mot « urgent » ne vaut rien',
+      heading: 'Le mot « urgent » n’est pas un critère fiable',
       body: (
         <>
           <p>
@@ -49,18 +49,18 @@ export const triIntelligent: BeforeAfterContent = {
       ),
     },
     {
-      heading: 'Les pubs sont écartées en premier',
+      heading: 'Les messages publicitaires sont écartés en premier',
       body: (
         <p>
           Avant tout jugement sur le contenu, un message est examiné pour ce qu’il est : un lien de
           désabonnement, une adresse en no-reply, des paramètres de suivi dans les liens. S’il porte un de
           ces signes, il est classé normal et l’analyse s’arrête là. C’est ce qui empêche une vente flash
-          d’atterrir au-dessus d’une facture.
+          de passer devant une facture.
         </p>
       ),
     },
     {
-      heading: 'En cas de doute, ça redescend',
+      heading: 'En cas de doute, la priorité redescend',
       body: (
         <p>
           Quand deux niveaux se valent, c’est le plus bas qui l’emporte. Un email sous-classé se rattrape en
@@ -71,7 +71,7 @@ export const triIntelligent: BeforeAfterContent = {
     },
   ],
   details: [
-    { term: 'Trois niveaux', description: 'Urgent, important, normal. Assez pour décider, trop peu pour hésiter devant le classement lui-même.' },
+    { term: 'Trois niveaux', description: 'Urgent, important, normal. Trois niveaux suffisent pour décider, sans transformer le classement lui-même en question.' },
     { term: 'Plusieurs boîtes', description: 'Vos adresses Gmail sont triées ensemble. Un message reçu en copie sur deux d’entre elles n’apparaît qu’une fois.' },
     { term: 'Rien n’est caché', description: 'Un email mal classé reste dans la liste, consultable et modifiable à la main. Le tri réordonne, il ne supprime jamais.' },
     { term: 'Toutes les langues', description: 'L’analyse se fait dans la langue du message. Le résumé vous revient en français.' },
@@ -126,7 +126,7 @@ export const resumeDuJour: DemoContent = {
         <p>
           Un retour client mélange souvent quatre choses dans un paragraphe : une correction, une question
           de planning, une validation, une remarque. Dans ce cas, les points sont listés séparément — deux à
-          quatre, courts. C’est le moment où relire trois fois le même paragraphe devient inutile.
+          quatre, courts. Relire trois fois le même paragraphe devient alors inutile.
         </p>
       ),
     },
@@ -157,13 +157,13 @@ export const resumeDuJour: DemoContent = {
 export const reponsesIa: StoryContent = {
   family: 'produit',
   breadcrumb: [CRUMB, { label: 'Réponses assistées', href: '/produit/reponses-ia' }],
-  title: 'Le brouillon est déjà écrit. À vous de voir.',
+  title: 'Le brouillon est déjà écrit. La décision reste la vôtre.',
   lede: 'Répondre à un message simple prend deux minutes : relire, trouver la formule, écrire, relire. Quinze fois par jour, ça fait une demi-heure à rédiger des phrases qui se ressemblent.',
   hero: { scene: <ReplyVisual /> },
   chapters: [
     {
       marker: '01',
-      heading: 'Il tranche, au lieu de rester vague',
+      heading: 'Une réponse qui tranche, pas une formule vague',
       body: (
         <>
           <p>
@@ -172,7 +172,7 @@ export const reponsesIa: StoryContent = {
             il propose un autre créneau.
           </p>
           <p>
-            Il est écrit à la première personne, comme si vous aviez pris le clavier. Pas de « vous
+            Il est écrit à la première personne, comme si vous l’aviez rédigé vous-même. Pas de « vous
             pourriez répondre que », pas de commentaire entre parenthèses.
           </p>
         </>
@@ -244,11 +244,18 @@ export const taches: DayContent = {
   moments: [
     {
       time: '09:00',
-      heading: 'La liste existe avant vous',
+      // ⚠️ « créées pendant le week-end » laissait entendre un traitement en
+      // arriere-plan. Il n'y en a aucun : ni cron, ni tache planifiee, ni
+      // fonction Edge. Les taches sont extraites a l'ouverture, a partir des
+      // messages recus depuis la derniere visite — ce que dit maintenant le
+      // texte. Meme correction plus bas dans ce fichier et dans
+      // app/(marketing)/produit/page.tsx.
+      heading: 'La liste est prête avant que vous commenciez',
       body: (
         <p>
-          Sept tâches, dont trois créées pendant le week-end à partir de messages reçus. Vous n’avez rien
-          recopié. Deux sont en retard — des demandes de vendredi soir que vous aviez lues sans y répondre.
+          Sept tâches, dont trois extraites des messages reçus pendant le week-end, dès l’ouverture de
+          Sveltly. Vous n’avez rien recopié. Deux sont en retard — des demandes de vendredi soir que vous
+          aviez lues sans y répondre.
         </p>
       ),
     },
@@ -290,8 +297,8 @@ export const taches: DayContent = {
       heading: 'Cinq tâches cochées, aucune écrite à la main',
       body: (
         <p>
-          Les tâches terminées restent visibles trente jours, puis se chargent à la demande. La liste du
-          lendemain se construit pendant que vous dormez.
+          Les tâches terminées restent visibles trente jours, puis se chargent à la demande. Les messages
+          reçus d’ici demain matin alimenteront la liste dès votre prochaine ouverture.
         </p>
       ),
     },
@@ -299,7 +306,7 @@ export const taches: DayContent = {
   takeaways: [
     {
       heading: 'Les dates vagues deviennent des dates',
-      body: <p>« Avant la fin de semaine », « sous 48 h », « lundi prochain » : chacune est convertie en date réelle, calculée depuis la réception du message. Deux personnes ne comprennent pas « fin de semaine » pareil ; une date, si.</p>,
+      body: <p>« Avant la fin de semaine », « sous 48 h », « lundi prochain » : chacune est convertie en date réelle, calculée depuis la réception du message. Deux personnes n’entendent pas « fin de semaine » de la même façon ; une date ne laisse aucune place à l’interprétation.</p>,
     },
     {
       heading: 'Glisser pour replanifier',
@@ -312,7 +319,7 @@ export const taches: DayContent = {
   ],
   related: ['/produit/agenda', '/produit/tri-intelligent', '/solutions/consultants'],
   cta: {
-    title: 'Regardez ce qui dort dans vos emails',
+    title: 'Regardez ce qui attend déjà dans vos emails',
     body: 'Connectez Gmail. Les demandes des derniers jours remontent en liste, avec leurs dates.',
   },
 }
@@ -333,7 +340,7 @@ export const agenda: DemoContent = {
   ],
   sections: [
     {
-      heading: 'Rien n’est déplacé dans votre dos',
+      heading: 'Rien n’est déplacé sans votre accord',
       body: (
         <>
           <p>
