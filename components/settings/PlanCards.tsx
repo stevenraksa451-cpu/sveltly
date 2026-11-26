@@ -8,7 +8,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { PLANS, formatPrice, getPlan } from '@/lib/plans'
 import UsageLimitCard from '@/components/ui/UsageLimitCard'
 import styles from './PlanCards.module.css'
-import { lireJson } from '@/lib/lire-json'
+import { ouvrirCaisse, ouvrirPortail } from '@/lib/stripe-client'
 
 // Premier jour du mois suivant, au format "1er novembre" — la date à
 // laquelle le compteur de réponses IA se réinitialise réellement (voir
@@ -26,7 +26,7 @@ export default function PlanCards() {
   // Cache partagé (voir hooks/useProfile.ts) — ce composant est monté à la
   // fois sur l'onglet Paramètres > Forfait et sur /settings/billing ; avant,
   // chacun refaisait sa propre requête profiles au montage.
-  const { profile, loading: loadingProfile } = useProfile()
+  const { profile, loading: loadingProfile, refresh } = useProfile()
   const loaded = !loadingProfile
 
   useEffect(() => {
@@ -52,6 +52,50 @@ export default function PlanCards() {
 
   const [enCours, setEnCours] = useState(false)
   const [erreur, setErreur] = useState('')
+  const [retourPaiement, setRetourPaiement] = useState<'ok' | 'annule' | null>(null)
+  const [attenteWebhook, setAttenteWebhook] = useState(false)
+
+  /**
+   * Retour depuis la page de paiement Stripe.
+   *
+   * ⚠️ LA COURSE QUI COMPTE : Stripe renvoie l'utilisateur sur cette page
+   * immédiatement après le paiement, mais le forfait n'est écrit que lorsque
+   * le WEBHOOK arrive — deux chemins réseau indépendants, et rien ne garantit
+   * l'ordre. Sans ce traitement, on vient de payer 12 € et l'écran affiche
+   * encore « Gratuit » : le réflexe est alors de repayer, ou d'écrire au
+   * support.
+   *
+   * On relit donc le profil jusqu'à ce que le forfait bascule, pendant une
+   * durée bornée. Si le webhook n'est toujours pas arrivé au bout, on le dit
+   * franchement plutôt que de tourner indéfiniment — le paiement, lui, est
+   * bien passé, et le forfait s'appliquera de toute façon.
+   */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const etat = params.get('paiement')
+    if (etat !== 'ok' && etat !== 'annule') return
+
+    setRetourPaiement(etat)
+    // Nettoie l'URL : un rechargement ne doit pas rejouer le message, et la
+    // barre d'adresse n'a pas à garder une trace du passage en caisse.
+    window.history.replaceState({}, '', window.location.pathname)
+    if (etat !== 'ok') return
+
+    let annule = false
+    setAttenteWebhook(true)
+    ;(async () => {
+      // ~15 s au total : largement au-delà du délai habituel d'un webhook
+      // Stripe, et assez court pour ne pas donner l'impression d'un blocage.
+      for (let i = 0; i < 10; i++) {
+        await new Promise(r => setTimeout(r, 1500))
+        if (annule) return
+        const frais = await refresh()
+        if (frais?.plan === 'pro') break
+      }
+      if (!annule) setAttenteWebhook(false)
+    })()
+    return () => { annule = true }
+  }, [refresh])
 
   /**
    * Un abonné Pro passe par le PORTAIL Stripe pour tout : changer de carte,
@@ -63,26 +107,18 @@ export default function PlanCards() {
    * mensuel/annuel affiché juste au-dessus : cliquer « Passer à ce forfait »
    * en voyant 9,60 € doit facturer l'annuel, pas le mensuel.
    */
-  async function handlePlanClick(planId: string) {
+  async function handlePlanClick() {
     setErreur('')
     setEnCours(true)
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) { setErreur('Session expirée. Reconnectez-vous.'); return }
-
-      const versLePortail = currentPlanId === 'pro'
-      const res = await fetch(versLePortail ? '/api/stripe/portal' : '/api/stripe/checkout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ periodicite: annual ? 'annuel' : 'mensuel' }),
-      })
-      const json = await lireJson<{ url?: string; error?: string }>(res)
-
-      if (json.url) { window.location.href = json.url; return }
-      // Repli explicite : tant que les clés ne sont pas posées chez
-      // l'hébergeur, la route rend 503 avec un message lisible. Mieux vaut
-      // le montrer que de laisser un bouton qui ne fait rien.
-      setErreur(json.error || 'Le paiement est momentanément indisponible.')
+      // Un abonné Pro va au PORTAIL (carte, factures, périodicité,
+      // résiliation). Un compte Gratuit part en caisse, avec la périodicité
+      // de l'interrupteur affiché juste au-dessus : cliquer en voyant 9,60 €
+      // doit facturer l'annuel, pas le mensuel.
+      const { erreur: e } = currentPlanId === 'pro'
+        ? await ouvrirPortail()
+        : await ouvrirCaisse(annual)
+      if (e) setErreur(e)
     } finally {
       setEnCours(false)
     }
@@ -90,6 +126,29 @@ export default function PlanCards() {
 
   return (
     <div>
+      {retourPaiement === 'ok' && (
+        <div className={styles.usage} role="status">
+          <div className={styles.usageHead}>
+            <span className={styles.usageLabel}>
+              {attenteWebhook
+                ? 'Paiement accepté — activation de votre forfait en cours…'
+                : currentPlanId === 'pro'
+                  ? 'Merci, votre forfait Pro est actif.'
+                  : 'Paiement accepté. L’activation prend parfois une minute : rechargez la page si le forfait n’apparaît pas encore.'}
+            </span>
+          </div>
+        </div>
+      )}
+      {retourPaiement === 'annule' && (
+        <div className={styles.usage} role="status">
+          <div className={styles.usageHead}>
+            <span className={styles.usageLabel}>
+              Paiement abandonné — rien n’a été débité, votre forfait n’a pas changé.
+            </span>
+          </div>
+        </div>
+      )}
+
       {loaded && limit !== null && aiRepliesUsed !== null && (
         limitReached ? (
           <div className={styles.usageLimitWrap}>
@@ -155,7 +214,7 @@ export default function PlanCards() {
               <button
                 className={styles.btn}
                 disabled={enCours || (isCurrent && currentPlanId !== 'pro')}
-                onClick={() => handlePlanClick(plan.id)}
+                onClick={handlePlanClick}
               >
                 {enCours
                   ? 'Un instant…'

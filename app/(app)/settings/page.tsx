@@ -1,6 +1,6 @@
 'use client'
-import Link from 'next/link'
 // app/settings/page.tsx
+import Link from 'next/link'
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import AppLayout from '@/components/layout/AppLayout'
@@ -16,7 +16,7 @@ import { LIVE_PROVIDERS } from '@/lib/providers'
 import { TONES, TONE_LABEL, TONE_EXAMPLE, REPLY_LANGUAGES, REPLY_LANGUAGE_LABEL, REPLY_LANGUAGE_DESC, ReplyLanguage } from '@/lib/tone'
 import styles from './settings.module.css'
 import { lireJson } from '@/lib/lire-json'
-import { BRAND_EMAIL } from '@/lib/brand'
+import { ouvrirPortail } from '@/lib/stripe-client'
 
 const TABS: { id: string; label: string; icon: JSX.Element; danger?: boolean }[] = [
   { id: 'account', label: 'Compte', icon: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg> },
@@ -31,15 +31,18 @@ const TABS: { id: string; label: string; icon: JSX.Element; danger?: boolean }[]
 ]
 
 // --- Facturation ------------------------------------------------------
-// Aucune intégration Stripe n'existe encore dans le projet (pas de route
-// app/api/stripe/*, pas de colonnes stripe_customer_id / current_period_end
-// / billing_cycle sur profiles). Tant que ça n'est pas branché, on n'affiche
-// que ce qu'on sait réellement (profiles.plan) — pas de carte, de date de
-// renouvellement ou de facture inventées.
-// TODO: une fois les routes create-checkout-session / webhook /
-// create-portal-session en place, remplacer les états "non disponible"
-// ci-dessous par les vraies données (méthode de paiement, factures Stripe,
-// current_period_end).
+// Stripe est branché (app/api/stripe/*), et tout l'après-vente vit dans le
+// PORTAIL hébergé par Stripe : moyen de paiement, factures, changement de
+// périodicité, résiliation. Cette page y renvoie plutôt que de recopier ces
+// écrans — un historique de factures maison se désynchronise de Stripe au
+// premier remboursement, et la résiliation est précisément ce qu'un produit
+// ne doit pas rendre difficile.
+//
+// ⚠️ `INVOICES` reste VIDE À DESSEIN. Les factures sont dans le portail ;
+// afficher ici une liste reconstituée reviendrait à présenter des documents
+// comptables de seconde main, qui peuvent diverger de ceux que Stripe émet.
+// Le tableau n'est conservé que pour son état vide, qui pointe vers le
+// portail — ne pas le remplir avec des données fabriquées.
 type Invoice = { id: string; date: Date; amount: string; status: 'paid' | 'open' | 'failed'; url: string }
 const INVOICES: Invoice[] = []
 
@@ -304,20 +307,20 @@ function SettingsContent() {
     setUploading(false)
   }
 
-  // TODO: rediriger vers le portail client Stripe (/api/stripe/create-portal-session)
-  // une fois la route en place. En attendant, on redirige vers le support plutôt
-  // que de simuler un bouton qui ne ferait rien (même choix que PlanCards).
-  function handleManagePayment() {
-    window.location.href = `mailto:${BRAND_EMAIL}?subject=${encodeURIComponent('Mettre à jour mon moyen de paiement')}`
+  // Le portail Stripe couvre la carte, les factures, le changement de
+  // périodicité et la résiliation. On ne réimplémente aucun de ces écrans.
+  async function handleManagePayment() {
+    const { erreur } = await ouvrirPortail()
+    if (erreur) alert(erreur)
   }
 
-  // TODO: brancher sur le portail client Stripe ou une route dédiée d'annulation
-  function handleCancelSubscription() {
-    const confirmed = window.confirm(
-      "Annuler votre abonnement Pro ? Vous conserverez l’accès Pro jusqu’à la fin de la période déjà payée, puis votre compte repassera automatiquement au forfait Gratuit."
-    )
-    if (!confirmed) return
-    window.location.href = `mailto:${BRAND_EMAIL}?subject=${encodeURIComponent('Annuler mon abonnement Pro')}`
+  // La résiliation se fait DANS le portail Stripe, qui la pose en fin de
+  // période payée (voir la configuration du portail). Pas de confirmation
+  // maison ici : le portail en affiche déjà une, et en poser deux donne
+  // l'impression qu'on cherche à retenir.
+  async function handleCancelSubscription() {
+    const { erreur } = await ouvrirPortail()
+    if (erreur) alert(erreur)
   }
 
   const [exportingData, setExportingData] = useState(false)
@@ -967,9 +970,9 @@ function SettingsContent() {
                   <div className={styles.card}>
                     <div className={styles.paymentRow}>
                       <div className={styles.planCurrentInfo}>
-                        <p className={styles.planCurrentSub}>Gestion du moyen de paiement bientôt disponible.</p>
+                        <p className={styles.planCurrentSub}>Carte, factures et résiliation dans le portail sécurisé Stripe.</p>
                       </div>
-                      <button className={styles.linkBtn} onClick={handleManagePayment}>Contacter le support</button>
+                      <button className={styles.linkBtn} onClick={handleManagePayment}>Gérer mon abonnement</button>
                     </div>
                   </div>
                 </>
@@ -980,7 +983,7 @@ function SettingsContent() {
               </div>
               <div className={styles.card}>
                 {INVOICES.length === 0 ? (
-                  <div className={styles.emptyMailbox}><p>Aucune facture pour l’instant.</p></div>
+                  <div className={styles.emptyMailbox}><p>Vos factures sont disponibles dans le portail Stripe, depuis « Gérer mon abonnement ».</p></div>
                 ) : (
                   <div className={styles.invoiceTableWrap}>
                     <table className={styles.invoiceTable}>
