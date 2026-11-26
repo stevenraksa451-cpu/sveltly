@@ -1047,10 +1047,58 @@ l'a déjà quitté pour ESLint en direct.
 
 ## Chantiers ouverts
 
-- **Stripe** : aucune route `api/stripe/*`, pas de colonnes
-  `stripe_customer_id` / `current_period_end`. Le paiement en ligne est annoncé
-  comme non branché sur `/tarifs` et `/contact`. Demande les clés avant
-  d'implémenter.
+- **Stripe** — **écrit et éprouvé en mode TEST, pas encore en production.**
+  Checkout **hébergé** (l'utilisateur part sur une page Stripe et revient) :
+  aucun champ de carte sur sveltly.com, donc obligation PCI au niveau le plus
+  léger, et 3D Secure, TVA, reçus et relances d'échec laissés à Stripe.
+
+  Trois routes, toutes emballées dans `routeJson` : `checkout`, `portal`,
+  `webhook`. Le **webhook est le SEUL endroit qui écrit `plan`** — il passe en
+  `service_role`, le rôle exempté par le déclencheur.
+
+  ⚠️ **`past_due` garde le Pro**, et c'est une décision, pas un oubli. Stripe
+  réessaie pendant plusieurs jours ; le cas courant est une carte qui vient
+  d'expirer. Couper au premier échec sanctionnerait quelqu'un qui a payé onze
+  mois d'affilée. L'accès ne s'arrête qu'en `unpaid`/`canceled`. La règle
+  ressemble à un bug pour qui relit `STATUTS_PRO` sans ce contexte, d'où le
+  test de `tests/stripe.test.ts` qui échouera plutôt que de laisser
+  « corriger » ça en silence.
+
+  ⚠️ **Ne jamais construire le client Stripe au chargement du module.** Le SDK
+  lève « Neither apiKey nor config.authenticator provided » À L'IMPORT quand
+  la clé manque : tout fichier important `lib/stripe.ts` planterait avant sa
+  première ligne — y compris un test qui ne veut que la fonction pure, et une
+  route déployée avant que les clés ne soient posées. D'où `getStripe()`,
+  paresseux. Défaut trouvé par le test, pas par la relecture.
+
+  ⚠️ **Le webhook ne doit JAMAIS appeler `req.json()`.** La signature porte
+  sur les octets exacts : parser puis re-sérialiser change les espaces et
+  l'ordre des clés, et la vérification échoue toujours — avec un message qui
+  fait croire à une mauvaise clé. Et une signature invalide rend **400, pas
+  500** : Stripe réessaie des jours sur une 5xx.
+
+  ⚠️ **Les quatre colonnes Stripe sont en lecture seule depuis le client**
+  (migration `20261124000000`), au même titre que `plan`. Sans ce verrou, un
+  navigateur pouvait se rattacher au `stripe_customer_id` d'un autre compte —
+  ce qui ouvrait **le portail de facturation d'un tiers**, donc ses factures,
+  son adresse et son moyen de paiement.
+
+  ⚠️ **Les prix viennent de `lib/plans.tsx`**, lu au moment de créer les
+  tarifs Stripe. Les retaper aurait permis à Stripe et à `/tarifs` de diverger.
+
+  **Ce qui reste pour encaisser réellement** : poser `STRIPE_SECRET_KEY`,
+  `STRIPE_PRICE_PRO_MONTHLY`, `STRIPE_PRICE_PRO_ANNUAL` et
+  `STRIPE_WEBHOOK_SECRET` chez Vercel en mode **live**, déclarer le point de
+  terminaison `https://sveltly.com/api/stripe/webhook` dans Stripe, recréer
+  produit/tarifs/portail en mode live (ils ne traversent pas depuis le test),
+  et **avoir un SIRET et des mentions légales** — encaisser sans entreprise
+  déclarée vous expose.
+
+  ⚠️ **Tant que ces clés ne sont pas posées, `/tarifs` et `/faq` ont RAISON**
+  de dire que le paiement en ligne n'est pas branché : les routes rendent 503
+  avec un message lisible. Ne corriger ces phrases **qu'une fois le mode live
+  actif** — les changer avant rendrait le site faux, ce qui est exactement ce
+  que la règle d'honnêteté du contenu interdit.
 - ~~**Historique des migrations désaccordé**~~ — **réconcilié**. Il y avait
   14 migrations distantes sans fichier local et 4 fichiers locaux absents de
   l'historique distant, zéro qui concordait. `db push` répond maintenant

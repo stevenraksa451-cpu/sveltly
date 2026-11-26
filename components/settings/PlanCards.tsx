@@ -8,7 +8,7 @@ import { useProfile } from '@/hooks/useProfile'
 import { PLANS, formatPrice, getPlan } from '@/lib/plans'
 import UsageLimitCard from '@/components/ui/UsageLimitCard'
 import styles from './PlanCards.module.css'
-import { BRAND_EMAIL } from '@/lib/brand'
+import { lireJson } from '@/lib/lire-json'
 
 // Premier jour du mois suivant, au format "1er novembre" — la date à
 // laquelle le compteur de réponses IA se réinitialise réellement (voir
@@ -50,11 +50,42 @@ export default function PlanCards() {
   const limit = getPlan(currentPlanId).limits.aiRepliesPerMonth
   const limitReached = limit !== null && aiRepliesUsed !== null && aiRepliesUsed >= limit
 
-  // Pas de processeur de paiement branché pour l'instant : on route vers le
-  // support plutôt que de simuler un bouton "payer" qui ne ferait rien.
-  function handlePlanClick(planId: string) {
-    const subject = planId === 'free' ? 'Repasser au plan Gratuit' : 'Passer au plan ' + getPlan(planId).name
-    window.location.href = `mailto:${BRAND_EMAIL}?subject=${encodeURIComponent(subject)}`
+  const [enCours, setEnCours] = useState(false)
+  const [erreur, setErreur] = useState('')
+
+  /**
+   * Un abonné Pro passe par le PORTAIL Stripe pour tout : changer de carte,
+   * récupérer ses factures, passer au mensuel, résilier. On ne réimplémente
+   * aucun de ces écrans — et surtout pas la résiliation, que le site promet
+   * aussi simple que l'inscription (/securite/controle-de-vos-donnees).
+   *
+   * Un compte Gratuit part en caisse. La périodicité suit l'interrupteur
+   * mensuel/annuel affiché juste au-dessus : cliquer « Passer à ce forfait »
+   * en voyant 9,60 € doit facturer l'annuel, pas le mensuel.
+   */
+  async function handlePlanClick(planId: string) {
+    setErreur('')
+    setEnCours(true)
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) { setErreur('Session expirée. Reconnectez-vous.'); return }
+
+      const versLePortail = currentPlanId === 'pro'
+      const res = await fetch(versLePortail ? '/api/stripe/portal' : '/api/stripe/checkout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ periodicite: annual ? 'annuel' : 'mensuel' }),
+      })
+      const json = await lireJson<{ url?: string; error?: string }>(res)
+
+      if (json.url) { window.location.href = json.url; return }
+      // Repli explicite : tant que les clés ne sont pas posées chez
+      // l'hébergeur, la route rend 503 avec un message lisible. Mieux vaut
+      // le montrer que de laisser un bouton qui ne fait rien.
+      setErreur(json.error || 'Le paiement est momentanément indisponible.')
+    } finally {
+      setEnCours(false)
+    }
   }
 
   return (
@@ -118,8 +149,19 @@ export default function PlanCards() {
               <p className={styles.tagline}>{plan.tagline}</p>
               <p className={styles.price}>{price}<span className={styles.period}>{period}</span></p>
 
-              <button className={styles.btn} disabled={isCurrent} onClick={() => handlePlanClick(plan.id)}>
-                {isCurrent ? 'Plan actif' : plan.id === 'free' ? 'Rétrograder' : 'Passer à ce forfait'}
+              {/* Un abonné Pro doit pouvoir atteindre son portail : c'est là
+                  que vivent ses factures et la résiliation. Le bouton de sa
+                  carte actuelle ne peut donc plus être simplement désactivé. */}
+              <button
+                className={styles.btn}
+                disabled={enCours || (isCurrent && currentPlanId !== 'pro')}
+                onClick={() => handlePlanClick(plan.id)}
+              >
+                {enCours
+                  ? 'Un instant…'
+                  : currentPlanId === 'pro'
+                    ? (isCurrent ? 'Gérer mon abonnement' : 'Résilier le Pro')
+                    : (isCurrent ? 'Plan actif' : 'Passer à ce forfait')}
               </button>
 
               <ul className={styles.features}>
@@ -134,6 +176,8 @@ export default function PlanCards() {
           )
         })}
       </div>
+
+      {erreur && <p className={styles.footnote} role="alert" style={{ color: 'var(--urgent)' }}>{erreur}</p>}
 
       <p className={styles.footnote}>
         Vous pouvez changer de forfait ou annuler à tout moment. Aucune carte requise pour rester sur le plan gratuit.
