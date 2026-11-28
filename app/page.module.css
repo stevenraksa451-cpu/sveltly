@@ -152,22 +152,9 @@
   box-shadow: 0 0 10px rgba(165, 180, 252, 0.9);
 }
 
-/* La pastille est un LIEN depuis qu'elle invite à rejoindre la bêta. Sans
-   retour au survol, rien ne distingue une invitation à agir d'une simple
-   étiquette — et on ne clique pas sur ce qui ressemble à du décor.
-   Seuls le fond et le filet bougent : la pastille vit sur le hero sombre,
-   où un changement de couleur d'encre se verrait comme un défaut. */
-.badge {
-  transition: background var(--transition), border-color var(--transition);
-}
-.badge:hover {
-  background: rgba(250, 250, 249, 0.11);
-  border-color: rgba(250, 250, 249, 0.26);
-}
-.badge:focus-visible {
-  outline: 2px solid rgba(165, 180, 252, 0.9);
-  outline-offset: 3px;
-}
+/* Pas d'état de survol ici, volontairement : la pastille porte une
+   AFFIRMATION, pas une invitation. Lui donner un retour au survol la ferait
+   passer pour un bouton, et promettrait une action qui n'existe pas. */
 
 .heroTitle {
   margin: 0;

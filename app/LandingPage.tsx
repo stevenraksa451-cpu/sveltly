@@ -16,8 +16,7 @@ import Navbar from '@/components/landing/nav/Navbar'
 import SiteFooter from '@/components/marketing/SiteFooter'
 import ScrollProgress from '@/components/landing/ScrollProgress'
 import ProviderMarks from '@/components/landing/ProviderMarks'
-import { PROVIDERS_LIVE_LABEL, PROVIDERS_PLANNED_LABEL, PLANNED_PROVIDERS } from '@/lib/providers'
-import { CTA_PRIMARY_HREF } from '@/lib/brand'
+import { PROVIDERS_LIVE_LABEL } from '@/lib/providers'
 import ProductPreview from '@/components/landing/ProductPreview'
 import SearchPaletteMock from '@/components/landing/SearchPaletteMock'
 import { VignetteAgenda, VignetteTaches, VignetteFocus, VignetteCloison } from '@/components/landing/FeatureVignettes'
@@ -163,21 +162,22 @@ export default function LandingPage() {
         <HeroAmbience />
         <div className={styles.hero}>
             <div className={styles.heroContent}>
-              {/* ⚠️ Le nom du fournisseur vient de PROVIDERS_PLANNED_LABEL, et
-                  n'est PAS écrit en dur. C'est la règle de la source unique
-                  (lib/providers.ts) : le site s'est déjà contredit en annonçant
-                  Outlook dans le hero pendant que la FAQ disait l'inverse, à
-                  deux clics d'écart. Le jour où `status` bascule à 'live',
-                  cette pastille disparaît d'elle-même au lieu d'annoncer une
-                  arrivée déjà faite — d'où la garde sur la liste vide.
+              {/* La seule garantie dure du produit, et celle qui répond à
+                  l'objection de quiconque hésite devant une IA branchée sur
+                  sa boîte mail : rien ne part jamais tout seul.
 
-                  C'est un LIEN, pas un paragraphe : « Rejoignez » invite à
-                  agir, et une invitation sans destination est une impasse. */}
-              {PLANNED_PROVIDERS.length > 0 && (
-                <Link href={CTA_PRIMARY_HREF} className={styles.badge}>
-                  {PROVIDERS_PLANNED_LABEL} arrive bientôt · Rejoignez la bêta
-                </Link>
-              )}
+                  Ce n'est pas une formule marketing — c'est vérifiable dans
+                  le code, et c'est une RÈGLE, pas un réglage : il n'existe
+                  aucune option pour automatiser l'envoi (voir /produit/reponses-ia
+                  et la note de CLAUDE.md « Rien ne part sans votre clic »).
+                  La pastille peut donc l'affirmer sans réserve.
+
+                  ⚠️ Un paragraphe, pas un lien : c'est une affirmation, pas
+                  une invitation. Lui donner l'apparence d'un bouton
+                  promettrait une action qui n'existe pas. */}
+              <p className={styles.badge}>
+                L’IA rédige, vous envoyez
+              </p>
               <h1 className={styles.heroTitle}>
                 Planifiez. Simplifiez.<br />
                 {/* Le dernier mot tourne, et les nappes du fond changent avec
