@@ -4,6 +4,7 @@
 // chargées par les hooks SWR existants (useEmails/useTasks/useCalendarEvents),
 // jamais de nouvel appel serveur dédié à la recherche.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { useEmails } from '@/hooks/useEmails'
 import { useTasks } from '@/hooks/useTasks'
@@ -79,9 +80,32 @@ export default function SearchPalette({ open, onClose }: { open: boolean; onClos
     onClose()
   }
 
-  if (!open) return null
+  // `typeof document` : la palette n'est montée qu'au premier Cmd+K (voir
+  // searchMounted dans Header), donc jamais rendue côté serveur aujourd'hui.
+  // Le garde évite qu'un futur rendu serveur fasse planter createPortal.
+  if (!open || typeof document === 'undefined') return null
 
-  return (
+  // ⚠️ LE PORTAIL N'EST PAS UN DÉTAIL D'IMPLÉMENTATION — sans lui le voile
+  // ne couvre que la barre du haut.
+  //
+  // Header rend cette palette À L'INTÉRIEUR de son `<header>`, et cette barre
+  // porte un `backdrop-filter` (Header.module.css). Or un élément filtré
+  // devient le BLOC CONTENEUR de tous ses descendants en `position: fixed` :
+  // `inset: 0` ne se mesurait donc plus sur la fenêtre mais sur la barre. Le
+  // voile sombre s'arrêtait à ses 52 px de haut, et la barre latérale, le menu
+  // des réglages et le contenu restaient nets ET CLIQUABLES derrière la
+  // modale. Le `z-index: 2000` était lui aussi enfermé dans le contexte
+  // d'empilement de la barre, qui vit à 50.
+  //
+  // Rien dans le CSS de la palette ne pouvait corriger ça : le défaut vient
+  // de son ANCÊTRE. Le portail la sort de `<header>` pour la poser sur
+  // `<body>`, où plus aucun ancêtre n'est filtré ni transformé — ce qui la
+  // protège aussi du jour où une autre barre gagnera un filtre.
+  //
+  // Les tokens (`--bg-card`, `--border`…) sont déclarés sur `:root` dans
+  // styles/globals.css, pas sur un conteneur de l'application : ils résolvent
+  // donc à l'identique depuis `<body>`.
+  return createPortal(
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.modal} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Recherche">
         <div className={styles.searchBar}>
@@ -142,6 +166,7 @@ export default function SearchPalette({ open, onClose }: { open: boolean; onClos
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
