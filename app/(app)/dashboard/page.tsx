@@ -72,11 +72,15 @@ export default function DashboardPage() {
   const timeSavedSeconds = useMemo(() => calculateTimeSavedTotal(emails), [emails])
 
   return (
-    <AppLayout title="Tableau de bord" subtitle="" hideTitle>
+    <AppLayout title="Tableau de bord">
       <div className={styles.page}>
         <div className={styles.greeting}>
           <div>
-            <h1 className={styles.greetingTitle}>Bonjour, {userLoading ? '...' : userName} </h1>
+            {/* h2, pas h1 : le <h1> de la page est désormais « Tableau de
+                bord » dans la barre du haut (il était `sr-only` avant, et
+                ce salut portait seul le h1). Deux h1 sur une même page
+                laissent un lecteur d'écran sans titre de page unique. */}
+            <h2 className={styles.greetingTitle}>Bonjour, {userLoading ? '...' : userName} </h2>
             <p className={styles.greetingSub}>Voici un aperçu de votre journée.</p>
           </div>
         </div>

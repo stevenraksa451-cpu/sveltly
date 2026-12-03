@@ -42,12 +42,25 @@
   min-width: 0;
 }
 
-.menuBtn {
+/* ⚠️ SÉLECTEUR À DEUX CLASSES, ET C'EST OBLIGATOIRE — pas du zèle.
+   Le bouton porte `${styles.iconBtn} ${styles.menuBtn}`, et `.iconBtn`
+   déclare `display: flex` PLUS BAS dans ce fichier. À spécificité égale
+   (une classe chacun), c'est la règle la plus tardive qui gagne : le
+   `display: none` ci-dessous était donc annulé, et le hamburger s'affichait
+   sur desktop à gauche du titre — à côté du bouton de repli que la barre
+   latérale porte déjà. L'intention « mobile seulement » était écrite depuis
+   le début ; la cascade la défaisait en silence.
+   `.leftRow .menuBtn` (0,2,0) passe devant `.iconBtn` (0,1,0) quel que soit
+   l'ordre des règles. Ne pas la redescendre à une seule classe. */
+.leftRow .menuBtn {
   display: none;
 }
 
 @media (max-width: 768px) {
-  .menuBtn {
+  /* Sous 768 px la barre latérale est hors écran (`translateX(-100%)` dans
+     Sidebar.module.css) et ce bouton est le SEUL moyen de l'ouvrir. Même
+     spécificité que la règle ci-dessus, sinon on recrée la collision. */
+  .leftRow .menuBtn {
     display: flex;
   }
 

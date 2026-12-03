@@ -8,10 +8,9 @@ import styles from './Header.module.css'
 interface HeaderProps {
   title: string
   subtitle?: React.ReactNode
-  hideTitle?: boolean
 }
 
-export default function Header({ title, subtitle, hideTitle }: HeaderProps) {
+export default function Header({ title, subtitle }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   // SearchPalette charge useEmails/useTasks/useCalendarEvents dès qu'elle est
   // montée — et Header (donc ce composant) est présent sur CHAQUE page
@@ -54,10 +53,9 @@ export default function Header({ title, subtitle, hideTitle }: HeaderProps) {
           </svg>
         </button>
         <div className={styles.left}>
-          {/* hideTitle : reste dans le DOM pour l'onglet du navigateur et les
-              lecteurs d'écran, mais invisible à l'écran — évite un doublon
-              avec un titre déjà affiché par la page elle-même. */}
-          <h1 className={hideTitle ? 'sr-only' : styles.title}>{title}</h1>
+          {/* Le <h1> de la page : les huit pages connectées le portent ici,
+              visible. C'est le seul endroit qui nomme où l'on se trouve. */}
+          <h1 className={styles.title}>{title}</h1>
           {/* Toujours rendu dès que la page déclare un sous-titre, même vide :
               il arrive après le chargement sur Agenda et Réglages, et le titre
               sautait vers le haut au moment où il apparaissait. */}
